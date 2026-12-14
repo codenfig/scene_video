@@ -17,6 +17,22 @@ An 82-second animated journey from an evergreen valley to a waterfront city. Pin
 | 00:53 | Boulevard |
 | 01:02 | Sundown |
 
+## Native UHD
+
+[River at 12 samples](Native-0978.jpg) · [Sunset at 4 samples](Native-2430.jpg)
+
+These stills were rendered directly at 3840 × 2160. The downloadable movie remains an upscaled preview.
+
+From the project directory, use the following commands to test one frame, complete the sequence and encode with FFmpeg. On macOS replace `blender` with `/Applications/Blender.app/Contents/MacOS/Blender` if needed.
+
+```sh
+blender -b Blossom.blend --python-exit-code 1 -P native.py -- --first 978 --last 978
+blender -b Blossom.blend --python-exit-code 1 -P native.py
+blender -b Blossom.blend --python-exit-code 1 -P native.py -- --encode
+```
+
+The default is 12 samples per pixel. Use the same `--samples` value for rendering and encoding. Each project hash and sample count gets its own directory. Completed JPEG frames survive interruptions. Keep several GB free for the sequence and MP4. The encoder requires all 2,460 frames, the packed song and FFmpeg with libx264.
+
 ## Render a preview
 
 With the supplied project and FFmpeg installed, run `bash preview.sh`. On macOS you can set the Blender executable explicitly.
