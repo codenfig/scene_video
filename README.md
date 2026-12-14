@@ -2,6 +2,8 @@
 
 An 82-second animated journey from an evergreen valley to a waterfront city. Pink orchards, a stone arcade, spring water and brass details connect the landscape to the downtown streets.
 
+[Watch or download the 82-second MP4](https://github.com/codenfig/scene_video/raw/refs/heads/main/Blossom-preview.mp4) · 720p upscaled preview with audio
+
 ![River and blossom promenade](Blossom-0978.jpg)
 
 [Download the editable project](https://github.com/codenfig/scene_video/raw/refs/heads/main/Blossom.blend) · [Boulevard still](Blossom-1725.jpg) · [Sunset still](Blossom-2430.jpg)
