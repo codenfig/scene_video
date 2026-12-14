@@ -1,5 +1,24 @@
 # Blossom Reach
 
+## Riverlight edition
+
+[Watch the six-second motion test](https://github.com/codenfig/scene_video/raw/refs/heads/main/Riverlight-web.mp4) · [Native UHD still](Flight-0485.jpg)
+
+![Riverlight](Flight-0485.jpg)
+
+This revision adds instanced fir trees, branching flowering trees with individual leaves, a deforming river surface, two layers of procedural clouds, and gulls with animated wings. The clip covers frames 421–600 at native 1280 × 720. The full revised project retains the original 82-second timeline. The sky uses a procedural shader and the river uses travelling waves.
+
+Build the revised editable project from the included Blender file. Run from the repository root with Blender 4.3.2.
+
+```sh
+blender -b Blossom.blend --python-exit-code 1 -P nature.py
+bash river-preview.sh
+```
+
+The first command writes Riverlight.blend. The second uses FFmpeg and the packed music to produce Riverlight.mp4. Move any previous current directory and video aside before changing the scene. For a native UHD sequence use the native.py commands below with Riverlight.blend.
+
+## Original edition
+
 An 82-second animated journey from an evergreen valley to a waterfront city. Pink orchards, a stone arcade, spring water and brass details connect the landscape to the downtown streets.
 
 [Watch or download the 82-second MP4](https://github.com/codenfig/scene_video/raw/refs/heads/main/Blossom-preview.mp4) · 720p upscaled preview with audio
