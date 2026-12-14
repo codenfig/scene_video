@@ -2,6 +2,12 @@
 
 ## Riverlight edition
 
+[Watch or download the complete Riverlight film](https://github.com/codenfig/scene_video/raw/refs/heads/main/Riverlight-full-web.mp4) · 82 seconds · 30 fps · 1280 × 720 · AAC audio
+
+The GitHub copy is compressed for download. Run `bash river-film.sh` in a fresh checkout with Blender, Python 3 and FFmpeg installed to generate a higher-bitrate copy. Keep the original project alongside the scripts. The film uses four samples per pixel for frames 421–600 and one sample elsewhere, with noise reduction during encoding. Some grain and flicker remain. This is a native 720p render. The editable scene retains UHD settings.
+
+For the full scene, run `blender -b Blossom.blend --python-exit-code 1 -P nature.py` to generate Riverlight.blend with the original packed audio.
+
 [Watch the six-second motion test](https://github.com/codenfig/scene_video/raw/refs/heads/main/Riverlight-web.mp4) · [Native UHD still](Flight-0485.jpg)
 
 ![Riverlight](Flight-0485.jpg)
