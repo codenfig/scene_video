@@ -2,7 +2,32 @@
 
 An 82-second animated journey from an evergreen valley to a waterfront city. Pink orchards, a stone arcade, spring water and brass details connect the landscape to the downtown streets.
 
-## Build
+![River and blossom promenade](Blossom-0978.jpg)
+
+[Download the editable project](https://github.com/codenfig/scene_video/raw/refs/heads/main/Blossom.blend) · [Boulevard still](Blossom-1725.jpg) · [Sunset still](Blossom-2430.jpg)
+
+| Start | Shot |
+| --- | --- |
+| 00:00 | Headwaters |
+| 00:14 | The spring |
+| 00:28 | Spans |
+| 00:40 | Glass canyon |
+| 00:53 | Boulevard |
+| 01:02 | Sundown |
+
+## Render a preview
+
+With the supplied project and FFmpeg installed, run `bash preview.sh`. On macOS you can set the Blender executable explicitly.
+
+```sh
+BLENDER=/Applications/Blender.app/Contents/MacOS/Blender bash preview.sh
+```
+
+The preview renders 2,460 individual frames at 576 × 324, applies noise reduction and a color grade, then scales to UHD. It uses the first 82 seconds of the packed MP3 with a three-second fade. This pass favors speed and can show grain or flicker. The project itself retains 3840 × 2160 render settings.
+
+The script skips existing JPEGs. Move the preview directory aside after editing the scene to avoid mixing versions. The script requires the packed soundtrack.
+
+## Build from source
 
 Run from the repository root in a fresh Blender process. The script resets the current scene. It uses Blender's bundled Python and Cycles. Tested with Blender 4.3.2 on Linux.
 
