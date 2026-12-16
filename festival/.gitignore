@@ -1,0 +1,14 @@
+# Local supplied assets and generated production output
+assets/characters/source/
+song.mp3
+Gathering*.blend
+Gathering*.blend1
+Gathering*.blend2
+Gathering*.json
+Festival_Production.blend
+Festival_Production.blend1
+*.partial.mp4
+production_uhd/
+frames_uhd/
+test_*/
+__pycache__/
