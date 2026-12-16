@@ -1,0 +1,87 @@
+name: Meadow festival render
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meadow-render.yml']
+permissions:
+  contents: read
+jobs:
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3]
+    defaults:
+      run:
+        working-directory: festival
+    env:
+      EGL_PLATFORM: surfaceless
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender and software rendering libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libegl1 libgl1-mesa-dri libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxinerama1 libxrandr2 libgl1 libglu1-mesa
+          cd "$RUNNER_TEMP"
+          base=https://download.blender.org/release/Blender4.3
+          file=blender-4.3.2-linux-x64.tar.xz
+          curl -fsSL --retry 3 "$base/$file" -o "$file"
+          curl -fsSL --retry 3 "$base/blender-4.3.2.sha256" | grep "$file" | sha256sum --check -
+          tar -xf "$file"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Build the animated stage
+        run: |
+          blender -b ../Blossom.blend --python-exit-code 1 --python-expr "import bpy,pathlib;pathlib.Path('song.mp3').write_bytes(bpy.data.sounds[0].packed_file.data)"
+          echo 'b3150c9956e165d2e149254b6067d35da0a4f20905d83ea4de809cb7cb3b59b2  song.mp3' | sha256sum -c -
+          blender -b --python-exit-code 1 -P festival.py
+      - name: Render EEVEE frames
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p film
+          first=$((1651+2865*PART/4))
+          last=$((1650+2865*(PART+1)/4))
+          blender -b Gathering.blend --python-exit-code 1 -P playback.py -s "$first" -e "$last" -a
+          if [ "$PART" = 0 ]; then cp song.mp3 film/; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meadow-frames-${{ matrix.part }}
+          path: festival/film/
+          retention-days: 1
+          compression-level: 0
+  movie:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: performance
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: meadow-frames-*
+          merge-multiple: true
+          path: festival/film
+      - name: Assemble and check the full film
+        working-directory: festival
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          mv film/song.mp3 .
+          bash archive.sh
+          bash assemble.sh
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 Meadow-Festival.mp4)" = 4693
+          ffmpeg -v error -xerror -i Meadow-Festival.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Meadow-Festival-and-preview
+          path: festival/Meadow-*.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
