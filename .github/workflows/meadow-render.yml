@@ -24,22 +24,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Install Blender and software rendering libraries
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y libegl1 libgl1-mesa-dri libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxinerama1 libxrandr2 libgl1 libglu1-mesa
-          cd "$RUNNER_TEMP"
-          base=https://download.blender.org/release/Blender4.3
-          file=blender-4.3.2-linux-x64.tar.xz
-          curl -fsSL --retry 3 "$base/$file" -o "$file"
-          curl -fsSL --retry 3 "$base/blender-4.3.2.sha256" | grep "$file" | sha256sum --check -
-          tar -xf "$file"
-          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+          python -m pip install 'numpy<2' 'bpy==4.5.0'
       - name: Build the animated stage
         run: |
-          blender -b ../Blossom.blend --python-exit-code 1 --python-expr "import bpy,pathlib;pathlib.Path('song.mp3').write_bytes(bpy.data.sounds[0].packed_file.data)"
+          python -c "import bpy,pathlib;bpy.ops.wm.open_mainfile(filepath=str(pathlib.Path('../Blossom.blend').resolve()),load_ui=False);pathlib.Path('song.mp3').write_bytes(bpy.data.sounds[0].packed_file.data)"
           echo 'b3150c9956e165d2e149254b6067d35da0a4f20905d83ea4de809cb7cb3b59b2  song.mp3' | sha256sum -c -
-          blender -b --python-exit-code 1 -P festival.py
+          python festival.py
       - name: Render EEVEE frames
         env:
           PART: ${{ matrix.part }}
@@ -47,7 +44,14 @@ jobs:
           mkdir -p film
           first=$((1651+2865*PART/4))
           last=$((1650+2865*(PART+1)/4))
-          blender -b Gathering.blend --python-exit-code 1 -P playback.py -s "$first" -e "$last" -a
+          python - "$first" "$last" <<'PY'
+          import bpy,sys,runpy,pathlib
+          bpy.ops.wm.open_mainfile(filepath=str(pathlib.Path('Gathering.blend').resolve()),load_ui=False)
+          runpy.run_path('playback.py')
+          s=bpy.context.scene
+          s.frame_start,s.frame_end=map(int,sys.argv[-2:])
+          bpy.ops.render.render(animation=True)
+          PY
           if [ "$PART" = 0 ]; then cp song.mp3 film/; fi
       - uses: actions/upload-artifact@v4
         with:
