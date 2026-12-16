@@ -130,32 +130,76 @@ for i,m in enumerate([rose,orange,yellow,lime,aqua,blue,violet]):
    t=pi*k/65;rr=31-i*.55-q
    return (-18+rr*cos(t),73,rr*sin(t)-.4)
   face([arc(j,0),arc(j+1,0),arc(j+1,.58),arc(j,.58)],m)
-finish('Rainbow')
+finish('Rainbow').hide_render=True
 group('02 • Orchard')
+# Detailed branching vegetation adapted from the original Riverlight nature.py.
+def radial(a,r,z):return V((r*cos(a),r*sin(a),z))
+bark=mat('Natural bark','59412b')
+leaves=palette('24451b 396324 56812c 789a39 9ab34e','Natural leaf')
+petals=palette('bd496b e57d98 f4b4c2 ffe1d9','Blossom petal')
+needles=palette('193d2a 28563a 3b7040 65894a','Fir needle')
+def branch(a,b,r,t,m=bark,n=6):tube(a,b,r,t,m,n)
+def crown(index,flower):
+    base=V((0,0,-.38))
+    joint=V((u(-.17,.17),u(-.17,.17),1.95))
+    branch(base,joint,.29,.16,n=10)
+    for k in range(9):
+        a=k*2.4+u(-.19,.19)
+        bend=joint+radial(a,u(.38,1.18),u(.38,1.48))
+        branch(joint,bend,.125,.079)
+        for j in range(4):
+            phi=a+u(-1.35,1.35)
+            tip=bend+radial(phi,u(.55,1.51),u(.63,2.23))
+            branch(bend,tip,.068,.019)
+            for l in range(4):
+                end=tip+radial(phi+l*1.8,u(.27,.87),u(-.21,.91))
+                branch(tip,end,.022,.004,n=4)
+                palette=petals if flower and u(0,1)<.77 else leaves
+                for z in range(48):
+                    ang=u(0,tau); h=u(-1,1)
+                    p=end+radial(ang,sqrt(1-h*h)*u(.18,.74),h*.55)
+                    width=u(.07,.18)
+                    side=radial(ang+pi/2,width,u(-.06,.06))
+                    axis=radial(ang,width*1.65,u(-.18,.18))
+                    col=palette[max(0,min(len(palette)-1,int((h+1)*1.85+u(-.7,.7))))]
+                    face([p-axis,p+side,p+axis,p-side],col)
+    return finish('Orchard • %02d'%index)
+
+def fir(i):
+    branch(V((0,0,-1)),V((0,0,10)),.22,.028)
+    for k in range(50):
+        z=1.55+k*.165; a=2.4*k; length=(10.2-z)*u(.19,.32)
+        root=V((0,0,z))
+        tip=root+radial(a,length,-.28*length+.12)
+        for j in range(6):
+            p=root.lerp(tip,j/6)
+            q=root.lerp(tip,(j+1)/6)
+            for side in [-1,1]:
+                v=p+radial(a+side*.88,length*(1-j/6)*u(.38,.68),-.38)
+                face([p,v,q+V((0,0,.28))],pick(needles[:3]))
+                face([v,q+V((0,0,.28)),q+radial(a+side*.42,.28,-.25)],pick(needles[1:]))
+    return finish('Alpine fir %02d'%i)
+
+
 for i in range(8):
- pillar((0,0,0),3.4,.23,umber)
- for j in range(8):
-  a=j*2.4;t=(cos(a)*1.22,sin(a)*1.22,u(3.2,5.1))
-  tube((0,0,1.8),t,.135,.041,wood,6)
-  orb(t,u(1,1.65),1.25,u(.9,1.5),pick([rose,cream,rose]) if i%4==0 else pick(greens[1:]),7,4)
- tree=finish('Flowering almond')
- for j in range(26):
+ tree=crown(i,i>=6) if i<7 else fir(i)
+ for j in range(20):
   a=u(0,tau);radius=u(14,48)
   x=radius*cos(a);y=radius*sin(a)
   if bank(y)-1<x<bank(y)+7:x+=10
   if y< -8 and abs(x)<16:x+=24 if x>0 else -24
   if y>10 and abs(x)<12 and j%3:x+=17 if x>0 else -17
-  o=tree if j==0 else obj('Orchard',tree.data);o.location=(x,y,0);q=u(.58,1.45);o.scale=(q,q,q)
-  if j<5:motion(o,'rotation_euler',{1:(0,.022,a),48:(0,-.02,a),96:(0,.022,a)},True)
+  o=tree if j==0 else obj('Orchard',tree.data)
+  o.location=(x,y,0);q=u(.65,1.45);o.scale=(q,q,q);o.rotation_euler.z=u(0,tau)
 # Flower clumps scattered along the edge of the dance ground.
-for i in range(2200):
- a=u(0,tau);rr=u(6.7,17);x=rr*cos(a);y=rr*sin(a)
+for i in range(18000):
+ a=u(0,tau);rr=sqrt(u(6.7**2,25**2));x=rr*cos(a);y=rr*sin(a)
  if x>bank(y)-.3:continue
- z=u(.11,.46)
+ z=u(.08,.32)
  for j in range(3):
   dx=u(-.075,.075)
-  face([(x+dx-.036,y,0),(x+dx+.04,y,0),(x+dx+.1,y+.1,z)],pick(greens[:3]))
- if i%4==0:
+  face([(x+dx-.012,y,0),(x+dx+.012,y,0),(x+dx+.1,y+.1,z)],pick(greens[:3]))
+ if i%24==0:
   m=pick([yellow,cream,rose,orange])
   for j in range(5):orb((x+.12+.085*cos(tau*j/5),y+.1+.085*sin(tau*j/5),z),.075,.073,.05,m,4,2)
   orb((x+.12,y+.1,z+.05),.064,.06,.04,gold,5,3)
