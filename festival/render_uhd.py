@@ -10,6 +10,8 @@ r = s.render
 if not s.camera:
     raise RuntimeError("Scene has no active camera")
 r.engine = 'BLENDER_EEVEE_NEXT'
+r.use_sequencer = False  # render the live 3D camera, not an archive movie strip
+s.view_settings.view_transform = 'AgX'
 r.resolution_x = 3840
 r.resolution_y = 2160
 r.resolution_percentage = 100
