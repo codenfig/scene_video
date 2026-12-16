@@ -273,7 +273,7 @@ def performer(idx,x,y,size,role,heading):
    bone=name+str(h)
    tube((0,0,0),(0,length,0),width,width*.83,colr)
    orb((0,0,0),width,width,width,colr)
-    if name=='Arm':tube((0,0,0),(0,.11,0),.083,.08,main)
+   if name=='Arm':tube((0,0,0),(0,.11,0),.083,.08,main)
   bone='Hand'+str(h)
   orb((0,0,0),.067,.095,.045,skincol)
   bone='Shoe'+str(h)
