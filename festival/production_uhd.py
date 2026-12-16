@@ -1,6 +1,6 @@
 """Resumable native-UHD production using original 3D scenes and the new cast.
 No old MP4 is upscaled, modified, or used as a render source.
-Commands: plan, render, assemble, preview.
+Commands: plan, edit, render, assemble, preview.
 """
 import argparse
 import hashlib
@@ -91,12 +91,15 @@ def check_cast(blender,source):
                 "assert bpy.app.version[:2]==(4,5), 'Blender 4.5 LTS required'")
     call(blender_command(blender,source,"--python-expr",expression),cwd=HERE)
 
-def render(args,root):
-    ranges=[shot for shot in SHOTS if shot[2]<=args.last and shot[3]>=args.first]
-    if any(s[1]=="Riverlight.blend" for s in ranges) and not source_path("Riverlight.blend").exists():
+def prepare_river(blender):
+    if not source_path("Riverlight.blend").exists():
         blossom=source_path("Blossom.blend")
         if not blossom.exists():raise FileNotFoundError(blossom)
-        call(blender_command(args.blender,blossom,"-P",ROOT/"nature.py"),cwd=ROOT)
+        call(blender_command(blender,blossom,"-P",ROOT/"nature.py"),cwd=ROOT)
+
+def render(args,root):
+    ranges=[shot for shot in SHOTS if shot[2]<=args.last and shot[3]>=args.first]
+    if any(s[1]=="Riverlight.blend" for s in ranges):prepare_river(args.blender)
     for name,filename,first,last,src_first in ranges:
         source=source_path(filename)
         if not source.is_file(): raise FileNotFoundError(source)
@@ -162,7 +165,7 @@ def preview(root):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command",choices=("plan","render","assemble","preview"))
+    p.add_argument("command",choices=("plan","edit","render","assemble","preview"))
     p.add_argument("--blender",default=os.getenv("BLENDER","blender"))
     p.add_argument("--output-dir",default=str(HERE/"production_uhd"))
     p.add_argument("--song",default=str(HERE/"song.mp3"))
@@ -176,6 +179,14 @@ def main():
         for name,source,first,last,src_first in SHOTS:
             print(f"{first:4d}–{last:4d}  {name:11s}  {source:30s} {src_first:4d}–{src_first+last-first:4d}")
         print(f"{TOTAL} frames, {TOTAL/FPS:.3f}s, {SIZE[0]}×{SIZE[1]}, {FPS} fps.")
+    elif args.command=="edit":
+        song=Path(args.song).resolve()
+        verify_song(song)
+        prepare_river(args.blender)
+        cast=source_path("Gathering_Production.blend")
+        check_cast(args.blender,cast)
+        call(blender_command(args.blender,cast,"-P",HERE/"edit_production.py"),
+             cwd=HERE,env=dict(os.environ,EDIT_SONG=str(song)))
     elif args.command=="render":
         root.mkdir(parents=True,exist_ok=True);render(args,root)
     elif args.command=="assemble":assemble(args,root)
