@@ -43,7 +43,7 @@ def mat(n,c,k=0):
 def palette(string,name='Textile'):return [mat(name,x) for x in string.split()]
 red,gold,aqua,navy,rose,yellow,cream,orange,blue,violet,lime=palette('de2138 f5a916 00bea9 162048 ff4282 ffdf41 fff2cf f75418 1476cf 813baf a4ce28')
 bright=[red,aqua,rose,yellow,orange,blue,violet,lime]
-skin=palette('834323 532f22 a6613a 67341e c6804f 8b4828','Skin')
+skin=palette('f2c6a5 e4ad87 d9a078 f5d4b9 c58e69 e8b99a','Skin')
 hair,umber,wood,rust,tan,shadow=palette('221721 48221a 945632 bb4822 e8a755 414e25','Timber')
 greens=palette('728f28 9abb33 4a811d 2b6228 124637 97b736 579536','Leaf')
 mint,water,foam,mtn,far,peak=palette('51d4bd 158ca6 d2ffff 50819a 87afca e9eded','Valley')
@@ -231,14 +231,14 @@ def performer(idx,x,y,size,role,heading):
  global bone
  skincol=skin[idx%len(skin)];main=bright[idx%8];accent=[yellow,navy,aqua,cream,blue,rose,red,gold][idx%8]
  music=role=='drums';dress=idx%2 and not music
+ haircol=[hair,umber,wood,tan][idx%4]
  root=obj(role+' • '+str(idx))
  root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
  if music:drum(x+.53*size*sin(heading),y-.53*size*cos(heading),size,idx%2)
  # All unposed parts use the same local origin and are attached to a bone.
  bone='Chest'
- skirt((0,0,0),[(-.08,.204,.155,main),(.08,.189,.14,accent),(.105,.19,.14,main),(.33,.235,.154,main),(.43,.235,.144,accent),(.5,.111,.1,gold),(.515,.103,.095,main)])
+ skirt((0,0,0),[(-.08,.204,.155,main),(.08,.189,.14,accent),(.105,.19,.14,main),(.33,.235,.154,main),(.43,.235,.144,accent),(.5,.111,.1,accent),(.515,.103,.095,main)])
  band((0,0,0),.228,.228,.158,accent,13,.086)
- band((0,0,0),.228,.232,.16,gold,13,.031)
  pillar((0,0,.45),.18,.084,skincol)
  for h in [-1,1]:
   orb((h*.229,0,.395),.1,.13,.111,main)
@@ -250,37 +250,30 @@ def performer(idx,x,y,size,role,heading):
   orb((k*.078,-.198,.019),.023,.011,.029,hair)
   orb((k*.073,-.208,.03),.008,.005,.009,cream,5,3)
   tube((k*.052,-.183,.092),(k*.12,-.151,.087),.014,.012,hair,6)
-  if dress:orb((k*.213,0,-.082),.027,.027,.037,gold)
  orb((0,-.19,-.024),.034,.036,.032,skincol)
  for j in range(8):
   def smile(j):
    t=j/4-1
    return (.082*t,-.18+.013*t*t,-.106+.035*t*t)
   tube(smile(j),smile(j+1),.014,.014,cream,5)
- orb((0,.025,.137),.223,.209,.153,hair,11,6)
- if idx%3:
-  for j in range(13):
-   a=tau*j/13
-   orb((.163*cos(a),.16*sin(a),.184+.043*cos(3*a)),.092,.084,.091,hair,6,4)
-  if idx%3==2:orb((0,.082,.298),.153,.16,.169,hair)
-  pillar((0,0,.12),.047,.224,accent)
+ orb((0,.025,.137),.223,.209,.153,haircol,9,5)
+ if idx%3==0:
+  orb((.055,-.06,.19),.17,.14,.095,haircol,8,5)
+ elif idx%3==1:
+  orb((0,.12,.06),.21,.13,.23,haircol,9,5)
  else:
-  pillar((0,0,.124),.103,.222,main)
-  pillar((0,0,.166),.026,.225,gold)
-  orb((0,.01,.224),.213,.211,.083,main)
+  orb((0,.17,.16),.105,.11,.11,haircol,8,5)
  bone='Fabric'
  if dress:
-  skirt((0,0,0),[(-.43,.334,.29,accent),(-.39,.322,.28,main),(-.24,.28,.23,gold),(-.21,.27,.22,main),(.02,.19,.16,accent),(.055,.193,.162,accent)])
+  skirt((0,0,0),[(-.43,.334,.29,accent),(-.39,.322,.28,main),(-.24,.28,.23,main),(-.21,.27,.22,main),(.02,.19,.16,accent),(.055,.193,.162,accent)])
   band((0,0,0),-.317,.319,.277,accent,15,.06)
  else:orb((0,0,-.03),.216,.161,.14,navy)
  for h in [-1,1]:
-  for name,length,width,colr in [('Thigh',.46,.096,navy),('Calf',.46,.072,skincol),('Arm',.326,.069,skincol),('Forearm',.326,.055,skincol)]:
+  for name,length,width,colr in [('Thigh',.46,.096,navy),('Calf',.46,.072,skincol if dress else navy),('Arm',.326,.069,skincol),('Forearm',.326,.055,skincol)]:
    bone=name+str(h)
    tube((0,0,0),(0,length,0),width,width*.83,colr)
    orb((0,0,0),width,width,width,colr)
-   if name=='Forearm':
-    tube((0,.244,0),(0,.282,0),.058,.058,gold)
-   if name=='Arm':tube((0,0,0),(0,.11,0),.083,.08,main)
+    if name=='Arm':tube((0,0,0),(0,.11,0),.083,.08,main)
   bone='Hand'+str(h)
   orb((0,0,0),.067,.095,.045,skincol)
   bone='Shoe'+str(h)
@@ -288,7 +281,7 @@ def performer(idx,x,y,size,role,heading):
   orb((0,-.064,-.013),.09,.145,.05,accent)
  bone=None
  names=list(groups)
- mesh=finish('Kitenge • %02d'%idx)
+ mesh=finish('Festival casual • %02d'%idx)
  rig=obj('Rig • %02d'%idx,d.armatures.new('Dance skeleton'))
  mesh.parent=root;rig.parent=root
  b.context.view_layer.objects.active=rig;rig.select_set(True)
