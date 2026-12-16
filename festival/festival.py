@@ -283,52 +283,71 @@ def performer(idx,x,y,size,role,heading):
  root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
  if music:drum(x+.53*size*sin(heading),y-.53*size*cos(heading),size,idx%2)
  # All unposed parts use the same local origin and are attached to a bone.
+ # Reference-inspired casual animated-film character, using existing baked rig.
+ hoodie=idx%4 in (1,2)
+ shorts=idx%4==0
+ main=[yellow,cream,orange,rose,blue,aqua,red,violet][idx%8]
+ pants=[tan,navy,shadow,navy][idx%4]
  bone='Chest'
- skirt((0,0,0),[(-.08,.204,.155,main),(.08,.189,.14,accent),(.105,.19,.14,main),(.33,.235,.154,main),(.43,.235,.144,accent),(.5,.111,.1,accent),(.515,.103,.095,main)])
- band((0,0,0),.228,.228,.158,accent,13,.086)
- pillar((0,0,.45),.18,.084,skincol)
+ skirt((0,0,0),[(-.12,.20,.145,main),(-.08,.215,.155,main),(.08,.185,.135,main),(.23,.19,.14,main),(.36,.23,.145,main),(.43,.205,.13,main),(.48,.105,.095,main),(.49,.085,.08,main)],24)
+ pillar((0,0,.44),.12,.078,skincol)
+ if hoodie:
+  orb((0,.085,.43),.16,.12,.12,main,20,12)
+  for h in [-1,1]:
+   tube((h*.055,-.145,.43),(h*.07,-.151,.22),.008,.008,cream,8)
+   tube((h*.11,-.13,.09),(h*.17,-.11,.16),.012,.012,main,8)
  for h in [-1,1]:
-  orb((h*.229,0,.395),.1,.13,.111,main)
+  orb((h*.205,0,.385),.105,.115,.105,main,20,12)
  bone='Head'
- orb((0,0,0),.209,.195,.237,skincol,12,8)
+ orb((0,0,0),.224,.205,.249,skincol,32,20)
  for k in [-1,1]:
-  orb((k*.202,0,0),.047,.046,.07,skincol)
-  orb((k*.081,-.178,.021),.047,.022,.039,cream)
-  orb((k*.078,-.198,.019),.023,.011,.029,hair)
-  orb((k*.073,-.208,.03),.008,.005,.009,cream,5,3)
-  tube((k*.052,-.183,.092),(k*.12,-.151,.087),.014,.012,hair,6)
- orb((0,-.19,-.024),.034,.036,.032,skincol)
- for j in range(8):
+  orb((k*.215,0,-.012),.047,.038,.069,skincol,20,12)
+  orb((k*.086,-.181,.027),.059,.037,.052,cream,24,16)
+  orb((k*.084,-.212,.027),.034,.013,.037,umber,20,12)
+  orb((k*.084,-.224,.027),.021,.008,.026,hair,20,12)
+  orb((k*.076,-.232,.043),.009,.004,.009,cream,12,8)
+  tube((k*.047,-.183,.103),(k*.125,-.158,.105),.012,.01,haircol,12)
+ orb((0,-.202,-.028),.036,.043,.029,skincol,24,16)
+ for j in range(12):
   def smile(j):
-   t=j/4-1
-   return (.082*t,-.18+.013*t*t,-.106+.035*t*t)
-  tube(smile(j),smile(j+1),.014,.014,cream,5)
- orb((0,.025,.137),.223,.209,.153,haircol,9,5)
- if idx%3==0:
-  orb((.055,-.06,.19),.17,.14,.095,haircol,8,5)
- elif idx%3==1:
-  orb((0,.12,.06),.21,.13,.23,haircol,9,5)
- else:
-  orb((0,.17,.16),.105,.11,.11,haircol,8,5)
+   t=j/6-1
+   return (.076*t,-.188+.013*t*t,-.105+.027*t*t)
+  tube(smile(j),smile(j+1),.008,.008,umber,10)
+ orb((0,.025,.145),.229,.21,.143,haircol,28,16)
+ for j in range(5):
+  orb((-.145+j*.065,-.09,.17+.025*sin(j)),.079,.13,.085,haircol,20,12)
+ if idx%4 in (0,3):
+  for h in [-1,1]:
+   for j in range(3):
+    orb((h*(.19+.014*j),.065,-.035-.067*j),.075,.105,.095,haircol,20,12)
+ if idx%4==0:
+  orb((0,.02,.20),.235,.218,.13,yellow,28,16)
+  orb((0,.035,.32),.052,.05,.05,yellow,16,10)
  bone='Fabric'
- if dress:
-  skirt((0,0,0),[(-.43,.334,.29,accent),(-.39,.322,.28,main),(-.24,.28,.23,main),(-.21,.27,.22,main),(.02,.19,.16,accent),(.055,.193,.162,accent)])
-  band((0,0,0),-.317,.319,.277,accent,15,.06)
- else:orb((0,0,-.03),.216,.161,.14,navy)
+ orb((0,0,-.025),.21,.151,.13,pants,24,14)
  for h in [-1,1]:
-  for name,length,width,colr in [('Thigh',.46,.096,navy),('Calf',.46,.072,skincol if dress else navy),('Arm',.326,.069,skincol),('Forearm',.326,.055,skincol)]:
+  for name,length,width,colr in [('Thigh',.46,.099,pants),('Calf',.46,.078,skincol if shorts else pants),('Arm',.326,.071,main if hoodie else skincol),('Forearm',.326,.058,main if hoodie else skincol)]:
    bone=name+str(h)
-   tube((0,0,0),(0,length,0),width,width*.83,colr)
-   orb((0,0,0),width,width,width,colr)
-   if name=='Arm':tube((0,0,0),(0,.11,0),.083,.08,main)
+   tube((0,0,0),(0,length,0),width,width*.86,colr,20)
+   orb((0,0,0),width,width,width,colr,20,12)
+   if name=='Arm' and not hoodie:tube((0,0,0),(0,.14,0),.091,.083,main,20)
+   if name=='Calf' and shorts:tube((0,.22,0),(0,.46,0),.078,.068,cream,20)
   bone='Hand'+str(h)
-  orb((0,0,0),.067,.095,.045,skincol)
+  orb((0,0,0),.062,.086,.042,skincol,24,14)
   bone='Shoe'+str(h)
-  orb((0,-.051,-.035),.094,.156,.06,umber)
-  orb((0,-.064,-.013),.09,.145,.05,accent)
+  orb((0,-.052,-.038),.095,.155,.045,cream,24,14)
+  orb((0,-.057,-.005),.09,.145,.057,accent,24,14)
+  for j in range(3):tube((-.045,-.07-j*.023,.043),(.045,-.07-j*.023,.043),.005,.005,cream,8)
  bone=None
  names=list(groups)
  mesh=finish('Festival casual • %02d'%idx)
+ # Weld coincident vertices within each weighted part for continuous normals.
+ import bmesh
+ bm=bmesh.new();bm.from_mesh(mesh.data)
+ bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.00001)
+ bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ bm.to_mesh(mesh.data);bm.free()
+ for poly in mesh.data.polygons:poly.use_smooth=True
  rig=obj('Rig • %02d'%idx,d.armatures.new('Dance skeleton'))
  mesh.parent=root;rig.parent=root
  b.context.view_layer.objects.active=rig;rig.select_set(True)
@@ -339,7 +358,7 @@ def performer(idx,x,y,size,role,heading):
  for pb in rig.pose.bones:pb.rotation_mode='QUATERNION'
  mod=mesh.modifiers.new('Articulation','ARMATURE');mod.object=rig
  # Contact shadows for the software pass.
- orb((x,y,.012),.47*size,.29*size,.009,shadow,12,3);finish('Grounding')
+ pass # EEVEE contact shadows replace the artificial ground discs
  phase=idx*1.94
  times=sorted(set(list(range(1651,4516,5))+[f for f in grid if 1651<=f<=4515]+[4515]))
  samples={name:[] for name in names}
