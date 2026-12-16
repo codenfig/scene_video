@@ -24,6 +24,9 @@ def anim(o,path,index,frames,values,cycle=False):
  if not o.animation_data:o.animation_data_create()
  if not o.animation_data.action:o.animation_data.action=d.actions.new(o.name+' • baked')
  fc=o.animation_data.action.fcurves.new(path,index=index)
+ action=o.animation_data.action
+ if o.animation_data.action_slot is None and len(action.slots)==1:
+  o.animation_data.action_slot=action.slots[0]
  fc.keyframe_points.add(len(frames))
  fc.keyframe_points.foreach_set('co',[v for pair in zip(frames,values) for v in pair])
  for p in fc.keyframe_points:p.interpolation='LINEAR'
@@ -333,6 +336,7 @@ def performer(idx,x,y,size,role,heading):
  for name in names:
   bn=rig.data.edit_bones.new(name);bn.head=(0,0,0);bn.tail=(0,.15,0)
  b.ops.object.mode_set(mode='OBJECT');rig.select_set(False)
+ for pb in rig.pose.bones:pb.rotation_mode='QUATERNION'
  mod=mesh.modifiers.new('Articulation','ARMATURE');mod.object=rig
  # Contact shadows for the software pass.
  orb((x,y,.012),.47*size,.29*size,.009,shadow,12,3);finish('Grounding')
@@ -373,7 +377,6 @@ def performer(idx,x,y,size,role,heading):
   for prop,count,start in [('location',3,0),('rotation_quaternion',4,3),('scale',1,7)]:
    for axis in range(count):
     values=[r[start+axis] for r in rows]
-    if prop=='scale' and max(values)-min(values)<.0001:continue
     anim(rig,prefix+prop,1 if prop=='scale' else axis,times,values)
  if role=='dance':
   times2=[1651,2560+idx*4,2620+idx*4,3060+idx*4,3110+idx*4,3920+idx*4,3988+idx*4,4515]
