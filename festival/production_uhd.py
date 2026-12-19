@@ -97,6 +97,27 @@ def prepare_river(blender):
         if not blossom.exists():raise FileNotFoundError(blossom)
         call(blender_command(blender,blossom,"-P",ROOT/"nature.py"),cwd=ROOT)
 
+def remaining_runs(first,last,folders):
+    """Contiguous source-frame ranges not complete in any approved directory."""
+    start=None
+    for f in range(first,last+1):
+        missing=not any(complete(image_path(folder,f)) for folder in folders)
+        if missing and start is None:start=f
+        elif not missing and start is not None:
+            yield start,f-1
+            start=None
+    if start is not None:yield start,last
+
+def festival_directory(root,festival_samples):
+    return root/f"festival-s{festival_samples}"
+
+def verify_existing_folder(folder,source,samples):
+    if folder.exists() and ((folder/"render-manifest.json").exists()
+                           or any(folder.glob("f*.png"))):
+        provenance(folder,source,samples)
+        return True
+    return False
+
 def render(args,root):
     ranges=[shot for shot in SHOTS if shot[2]<=args.last and shot[3]>=args.first]
     if any(s[1]=="Riverlight.blend" for s in ranges):prepare_river(args.blender)
@@ -105,21 +126,46 @@ def render(args,root):
         if not source.is_file(): raise FileNotFoundError(source)
         if name=="festival":check_cast(args.blender,source)
         directory=root/name
-        provenance(directory,source,args.samples,create=True)
         lo=max(first,args.first); hi=min(last,args.last)
         a=src_first+lo-first;b=src_first+hi-first
-        print(f"{name}: movie {lo}–{hi}, source frames {a}–{b}",flush=True)
-        env=dict(os.environ,FRAME_START=str(a),FRAME_END=str(b),SAMPLES=str(args.samples),FRAME_DIR=str(directory))
-        call(blender_command(args.blender,source,"-P",HERE/"render_uhd.py"),cwd=HERE,env=env)
+        samples=args.samples
+        if name=="festival" and args.festival_samples is not None:
+            fast=festival_directory(root,args.festival_samples)
+            folders=[]
+            if verify_existing_folder(directory,source,samples):folders.append(directory)
+            if verify_existing_folder(fast,source,args.festival_samples):folders.append(fast)
+            runs=list(remaining_runs(a,b,folders))
+            if not runs:
+                print(f"{name}: all requested frames already complete",flush=True)
+                continue
+            directory=fast
+            samples=args.festival_samples
+        else:
+            runs=[(a,b)]
+        provenance(directory,source,samples,create=True)
+        for x,y in runs:
+            print(f"{name}: movie {x-src_first+first}–{y-src_first+first}, source {x}–{y}, {samples} samples",flush=True)
+            env=dict(os.environ,FRAME_START=str(x),FRAME_END=str(y),SAMPLES=str(samples),FRAME_DIR=str(directory))
+            call(blender_command(args.blender,source,"-P",HERE/"render_uhd.py"),cwd=HERE,env=env)
 
-def ordered_frames(root,samples,check_provenance=True):
+def ordered_frames(root,samples,check_provenance=True,festival_samples=None):
     for name,filename,first,last,src_first in SHOTS:
         folder=root/name
-        if check_provenance:provenance(folder,source_path(filename),samples)
+        folders=[folder]
+        if name=="festival" and festival_samples is not None:
+            fast=festival_directory(root,festival_samples)
+            if check_provenance:
+                folders=[]
+                if verify_existing_folder(folder,source_path(filename),samples):folders.append(folder)
+                if verify_existing_folder(fast,source_path(filename),festival_samples):folders.append(fast)
+            else:folders.append(fast)
+        elif check_provenance:
+            provenance(folder,source_path(filename),samples)
         for movie in range(first,last+1):
-            frame=image_path(folder,src_first+movie-first)
-            if not complete(frame):
-                raise RuntimeError(f"Missing/incomplete native UHD frame {movie}: {frame}")
+            f=src_first+movie-first
+            frame=next((image_path(d,f) for d in folders if complete(image_path(d,f))),None)
+            if frame is None:
+                raise RuntimeError(f"Missing/incomplete native UHD frame {movie}: {image_path(folder,f)}")
             yield movie,frame
 
 def assemble(args,root):
@@ -129,7 +175,7 @@ def assemble(args,root):
     partial=root/".The-World-Is-Ours-Today-UHD.partial.mp4"
     if movie.exists() or partial.exists():
         raise FileExistsError(f"Output or partial file exists; not overwriting: {movie}")
-    frames=list(ordered_frames(root,args.samples))
+    frames=list(ordered_frames(root,args.samples,festival_samples=args.festival_samples))
     if len(frames)!=TOTAL or [n for n,_ in frames]!=list(range(1,TOTAL+1)):
         raise RuntimeError("The edit is not a continuous 4693-frame timeline.")
     # Symlinks cost almost no disk space and avoid lossily encoding segments
@@ -170,6 +216,8 @@ def main():
     p.add_argument("--output-dir",default=str(HERE/"production_uhd"))
     p.add_argument("--song",default=str(HERE/"song.mp3"))
     p.add_argument("--samples",type=int,choices=range(64,129),default=64,metavar="64–128")
+    p.add_argument("--festival-samples",type=int,choices=(16,24,32,48),default=None,
+                   help="Opt in to faster native-UHD festival frames; retain valid existing full-quality frames. Use the same option for assembly.")
     p.add_argument("--first",type=int,default=1)
     p.add_argument("--last",type=int,default=TOTAL)
     args=p.parse_args()
