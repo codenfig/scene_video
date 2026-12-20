@@ -21,13 +21,16 @@ def group(n):
 def obj(n,data=None):
  ob=d.objects.new(n,data);col.objects.link(ob);return ob
 def anim(o,path,index,frames,values,cycle=False):
- # Let Blender create and bind the action slot to this particular ID.
- if not o.animation_data or not o.animation_data.action:
-  o.keyframe_insert(data_path=path,index=-1 if path.endswith('.value') else index,frame=frames[0])
-  fc=o.animation_data.action.fcurves.find(path,index=index)
-  fc.keyframe_points.clear()
- else:
-  fc=o.animation_data.action.fcurves.new(path,index=index)
+ if not o.animation_data:o.animation_data_create()
+ ad=o.animation_data
+ if not ad.action:
+  action=d.actions.new(o.name+' • baked')
+  if hasattr(action,'slots'):
+   slot=action.slots.new(id_type=o.id_type,name=o.name)
+   ad.action=action
+   ad.action_slot=slot
+  else:ad.action=action
+ fc=ad.action.fcurves.new(path,index=index)
  fc.keyframe_points.add(len(frames))
  fc.keyframe_points.foreach_set('co',[v for pair in zip(frames,values) for v in pair])
  for p in fc.keyframe_points:p.interpolation='LINEAR'
