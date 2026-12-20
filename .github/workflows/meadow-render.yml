@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        part: [0, 1, 2, 3]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     defaults:
       run:
         working-directory: festival
@@ -24,26 +24,37 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Reuse identical EEVEE frames
+        id: frames
+        uses: actions/cache@v4
+        with:
+          path: festival/film
+          key: meadow-v2-${{ matrix.part }}-${{ hashFiles('festival/festival.py', 'festival/beats.json', 'festival/playback.py', 'Blossom.blend', '.github/workflows/meadow-render.yml') }}
       - uses: actions/setup-python@v5
+        if: steps.frames.outputs.cache-hit != 'true'
         with:
           python-version: '3.11'
       - name: Install Blender and software rendering libraries
+        if: steps.frames.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y libegl1 libgl1-mesa-dri libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxinerama1 libxrandr2 libgl1 libglu1-mesa
           python -m pip install 'numpy<2' 'bpy==4.5.0'
       - name: Build the animated stage
+        if: steps.frames.outputs.cache-hit != 'true'
         run: |
           python -c "import bpy,pathlib;bpy.ops.wm.open_mainfile(filepath=str(pathlib.Path('../Blossom.blend').resolve()),load_ui=False);pathlib.Path('song.mp3').write_bytes(bpy.data.sounds[0].packed_file.data)"
           echo 'b3150c9956e165d2e149254b6067d35da0a4f20905d83ea4de809cb7cb3b59b2  song.mp3' | sha256sum -c -
           python festival.py
       - name: Render EEVEE frames
+        if: steps.frames.outputs.cache-hit != 'true'
         env:
           PART: ${{ matrix.part }}
+          PARTS: ${{ strategy.job-total }}
         run: |
           mkdir -p film
-          first=$((1651+2865*PART/4))
-          last=$((1650+2865*(PART+1)/4))
+          first=$((1651+2865*PART/PARTS))
+          last=$((1650+2865*(PART+1)/PARTS))
           python - "$first" "$last" <<'PY'
           import bpy,sys,runpy,pathlib
           bpy.ops.wm.open_mainfile(filepath=str(pathlib.Path('Gathering.blend').resolve()),load_ui=False)
@@ -53,6 +64,15 @@ jobs:
           bpy.ops.render.render(animation=True)
           PY
           if [ "$PART" = 0 ]; then cp song.mp3 film/; fi
+      - name: Check frame range before upload
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: ${{ strategy.job-total }}
+        run: |
+          first=$((1651+2865*PART/PARTS))
+          last=$((1650+2865*(PART+1)/PARTS))
+          for ((n=first; n<=last; n++)); do test -s "film/f$n.jpg"; done
+          if [ "$PART" = 0 ]; then test -s film/song.mp3; fi
       - uses: actions/upload-artifact@v4
         with:
           name: meadow-frames-${{ matrix.part }}
