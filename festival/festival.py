@@ -21,9 +21,13 @@ def group(n):
 def obj(n,data=None):
  ob=d.objects.new(n,data);col.objects.link(ob);return ob
 def anim(o,path,index,frames,values,cycle=False):
- if not o.animation_data:o.animation_data_create()
- if not o.animation_data.action:o.animation_data.action=d.actions.new(o.name+' • baked')
- fc=o.animation_data.action.fcurves.new(path,index=index)
+ # Let Blender create and bind the action slot to this particular ID.
+ if not o.animation_data or not o.animation_data.action:
+  o.keyframe_insert(data_path=path,index=index,frame=frames[0])
+  fc=o.animation_data.action.fcurves.find(path,index=index)
+  fc.keyframe_points.clear()
+ else:
+  fc=o.animation_data.action.fcurves.new(path,index=index)
  fc.keyframe_points.add(len(frames))
  fc.keyframe_points.foreach_set('co',[v for pair in zip(frames,values) for v in pair])
  for p in fc.keyframe_points:p.interpolation='LINEAR'
@@ -466,6 +470,15 @@ for block in [cam,cam.data]:
  for fc in block.animation_data.action.fcurves:
   for k in fc.keyframe_points:k.interpolation='CONSTANT' if k.co.x in [x[1] for x in shots] else 'LINEAR'
 s.frame_start=1651;s.frame_end=4515;s.frame_set(2600)
+rigs=[o for o in s.objects if o.type=='ARMATURE']
+assert len(rigs)==26
+def check_pose(frame):
+ s.frame_set(frame)
+ z=[o.pose.bones['Head'].matrix.translation.z for o in rigs]
+ assert min(z)>1.2, ('Missing head pose',frame,z)
+ return z
+assert check_pose(2350)!=check_pose(2357), 'Static performance'
+check_pose(2600)
 r.image_settings.file_format='PNG';r.filepath='//frames/f'
 r.use_sequencer=False
 s.sequence_editor_create().sequences.new_sound('The World Is Ours Today',str(Path('song.mp3').resolve()),1,1)
