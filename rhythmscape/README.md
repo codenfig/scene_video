@@ -1,4 +1,4 @@
-# RhythmScape 0.1 • Festival
+# RhythmScape 0.1.1 • Festival
 
 A Blender legacy add-on for the scene_video project. The stage is adapted from festival/festival.py. No music or video is distributed in this package.
 
