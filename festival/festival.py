@@ -23,7 +23,7 @@ def obj(n,data=None):
 def anim(o,path,index,frames,values,cycle=False):
  # Let Blender create and bind the action slot to this particular ID.
  if not o.animation_data or not o.animation_data.action:
-  o.keyframe_insert(data_path=path,index=index,frame=frames[0])
+  o.keyframe_insert(data_path=path,index=-1 if path.endswith('.value') else index,frame=frames[0])
   fc=o.animation_data.action.fcurves.find(path,index=index)
   fc.keyframe_points.clear()
  else:
