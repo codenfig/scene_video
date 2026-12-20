@@ -199,8 +199,8 @@ def build(s,grid,end,spectators,effects):
     # Woven rug
     for i in range(96):
      a=tau*i/96;q=tau*(i+1)/96
-     for j,(start,end,m) in enumerate([(0,4.95,tan),(4.95,5.12,cream),(5.12,5.25,navy),(5.25,5.81,red if i%2 else orange),(5.81,5.92,navy),(5.92,6,cream)]):
-      face([rad for rad in [ring((0,0,0),start,start,a),ring((0,0,0),end,end,a),ring((0,0,0),end,end,q),ring((0,0,0),start,start,q)]],m)
+     for j,(start,outer_radius,m) in enumerate([(0,4.95,tan),(4.95,5.12,cream),(5.12,5.25,navy),(5.25,5.81,red if i%2 else orange),(5.81,5.92,navy),(5.92,6,cream)]):
+      face([rad for rad in [ring((0,0,0),start,start,a),ring((0,0,0),outer_radius,outer_radius,a),ring((0,0,0),outer_radius,outer_radius,q),ring((0,0,0),start,start,q)]],m)
      if i%2==0:face([ring((0,0,.006),rr,rr,t) for rr,t in [(5.53,a-.055),(5.31,a),(5.53,a+.055),(5.75,a)]],yellow)
     finish('Dance circle')
     for i in range(19):
