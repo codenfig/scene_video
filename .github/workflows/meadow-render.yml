@@ -29,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: festival/film
-          key: meadow-v2-${{ matrix.part }}-${{ hashFiles('festival/festival.py', 'festival/beats.json', 'festival/playback.py', 'Blossom.blend', '.github/workflows/meadow-render.yml') }}
+          key: meadow-v3-${{ matrix.part }}-${{ hashFiles('festival/festival.py', 'festival/beats.json', 'festival/playback.py', 'Blossom.blend', '.github/workflows/meadow-render.yml') }}
       - uses: actions/setup-python@v5
         if: steps.frames.outputs.cache-hit != 'true'
         with:
