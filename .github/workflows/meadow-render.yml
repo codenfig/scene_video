@@ -61,6 +61,8 @@ jobs:
           runpy.run_path('playback.py')
           s=bpy.context.scene
           s.frame_start,s.frame_end=map(int,sys.argv[-2:])
+          s.frame_set(s.frame_start)
+          assert all(o.pose.bones['Head'].matrix.translation.z>1.2 for o in s.objects if o.type=='ARMATURE')
           bpy.ops.render.render(animation=True)
           PY
           if [ "$PART" = 0 ]; then cp song.mp3 film/; fi
