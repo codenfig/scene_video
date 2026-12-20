@@ -1,0 +1,59 @@
+name: Festival only • Native UHD
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/festival-uhd.yml']
+permissions:
+  contents: read
+jobs:
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0]
+    defaults:
+      run:
+        working-directory: festival
+    env:
+      EGL_PLATFORM: surfaceless
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender and software rendering libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxinerama1 libxrandr2 libgl1 libglu1-mesa
+          python -m pip install 'numpy<2' 'bpy==4.5.0'
+      - name: Build the animated stage
+        run: |
+          python -c "import bpy,pathlib;bpy.ops.wm.open_mainfile(filepath=str(pathlib.Path('../Blossom.blend').resolve()),load_ui=False);pathlib.Path('song.mp3').write_bytes(bpy.data.sounds[0].packed_file.data)"
+          echo 'b3150c9956e165d2e149254b6067d35da0a4f20905d83ea4de809cb7cb3b59b2  song.mp3' | sha256sum -c -
+          python festival.py
+      - name: Measure EEVEE at full resolution
+        run: |
+          python -u - <<'PY'
+          import bpy,pathlib,time
+          bpy.ops.wm.open_mainfile(filepath=str(pathlib.Path('Gathering.blend').resolve()),load_ui=False)
+          s=bpy.context.scene
+          s.frame_set(3017)
+          assert (s.render.resolution_x,s.render.resolution_y,s.render.resolution_percentage)==(3840,2160,100)
+          for samples in (1,64):
+              s.eevee.taa_render_samples=samples
+              s.render.filepath=f'//benchmark-{samples}.png'
+              t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              print('Seconds',samples,time.monotonic()-t)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Native-benchmark
+          path: festival/benchmark*.png
+          retention-days: 2
